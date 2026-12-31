@@ -9,6 +9,17 @@ from core import (
   security
 )
 
+def _query_list(context):
+  array_qry = []
+
+  if isinstance(context.json, dict):
+    array_qry.append(context.json)
+
+  elif isinstance(context.json, list):
+    array_qry = context.json
+
+  return array_qry
+
 # Middleware
 class DepthProtectionMiddleware(object):
   def resolve(self, next, root, info, **kwargs):
@@ -16,13 +27,7 @@ class DepthProtectionMiddleware(object):
       return next(root, info, **kwargs)
 
     depth = 0
-    array_qry = []
-
-    if isinstance(info.context.json, dict):
-      array_qry.append(info.context.json)
-
-    elif isinstance(info.context.json, list):
-      array_qry = info.context.json
+    array_qry = _query_list(info.context)
 
     for q in array_qry:
       query = q.get('query', None)
@@ -45,13 +50,7 @@ class CostProtectionMiddleware(object):
       return next(root, info, **kwargs)
 
     fields_requested = []
-    array_qry = []
-
-    if isinstance(info.context.json, dict):
-      array_qry.append(info.context.json)
-
-    elif isinstance(info.context.json, list):
-      array_qry = info.context.json
+    array_qry = _query_list(info.context)
 
     for q in array_qry:
       query = q.get('query', None)
@@ -75,7 +74,7 @@ class OpNameProtectionMiddleware(object):
 
     try:
       opname = info.operation.name.value
-    except:
+    except (AttributeError, TypeError):
       opname = "No Operation"
 
     if opname != 'No Operation' and not security.operation_name_allowed(opname):

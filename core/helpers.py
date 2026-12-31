@@ -1,15 +1,17 @@
 import base64
 import uuid
-import os
+import shlex
+import subprocess
 from config import WEB_UPLOADDIR
-from jwt import decode
+from jwt import decode, PyJWTError
 from core.models import ServerMode
 
 def run_cmd(cmd):
-  return os.popen(cmd).read()
+  args = cmd if isinstance(cmd, list) else shlex.split(cmd)
+  return subprocess.run(args, check=True, capture_output=True, text=True).stdout
 
 def initialize():
-  return run_cmd('python3 setup.py')
+  return run_cmd(['python3', 'setup.py'])
 
 def generate_uuid():
   return str(uuid.uuid4())[0:6]
@@ -17,8 +19,15 @@ def generate_uuid():
 def decode_base64(text):
   return base64.b64decode(text).decode('utf-8')
 
+JWT_SECRET = os.environ.get('JWT_SECRET', '')
+JWT_ALGORITHM = 'HS256'
+
 def get_identity(token):
-  return decode(token, options={"verify_signature":False, "verify_exp":False}).get('identity')
+  try:
+    payload = decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+  except PyJWTError:
+    return None
+  return payload.get('identity')
 
 def save_file(filename, text):
   try:
