@@ -1,9 +1,9 @@
 import base64
-import os
 import uuid
 import shlex
 import subprocess
 from config import WEB_UPLOADDIR
+from flask import current_app
 from jwt import decode, PyJWTError
 from core.models import ServerMode
 
@@ -20,12 +20,10 @@ def generate_uuid():
 def decode_base64(text):
   return base64.b64decode(text).decode('utf-8')
 
-JWT_SECRET = os.environ.get('JWT_SECRET', '')
-JWT_ALGORITHM = 'HS256'
-
 def get_identity(token):
+  # Verify the token with the key and algorithm the application signs its tokens with (JWT_SECRET_KEY).
   try:
-    payload = decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    payload = decode(token, current_app.config['JWT_SECRET_KEY'], algorithms=['HS256'])
   except PyJWTError:
     return None
   return payload.get('identity')
