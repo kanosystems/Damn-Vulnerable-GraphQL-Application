@@ -1,4 +1,5 @@
 import base64
+import os
 import uuid
 import shlex
 import subprocess
