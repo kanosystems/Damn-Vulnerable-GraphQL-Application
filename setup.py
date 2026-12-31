@@ -26,8 +26,9 @@ def clean_up():
   if os.path.exists(config.SQLALCHEMY_FILE):
     try:
       os.remove(config.SQLALCHEMY_FILE)
-    except OSError:
-      pass
+    except OSError as err:
+      print('Failed to remove database file:', err)
+      raise
   return
 
 def random_title():

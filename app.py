@@ -1,6 +1,7 @@
 import config
 import sys
 import os
+import subprocess
 
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
@@ -25,7 +26,7 @@ db = SQLAlchemy(app)
 if __name__ == '__main__':
   sys.setrecursionlimit(100000)
 
-  os.popen("python3 setup.py").read()
+  subprocess.run(["python3", "setup.py"], check=True)
 
   from core.views import *
   from gevent import pywsgi

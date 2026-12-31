@@ -21,7 +21,7 @@ def get_network(addr, style='cidr'):
       return str(ipaddress.ip_network(addr))
     else:
       return str(ipaddress.ip_network(addr).netmask)
-  except:
+  except ValueError:
     return 'Could not identify network'
 
 def is_port(port):

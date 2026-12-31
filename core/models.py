@@ -51,7 +51,7 @@ class Audit(db.Model):
 
       try:
         gql_operation = ast.definitions[0].name.value
-      except:
+      except (AttributeError, IndexError, TypeError):
         gql_operation = 'No Operation'
 
       obj = cls(**{"gqloperation":gql_operation, "gqlquery":gql_query})
@@ -60,7 +60,7 @@ class Audit(db.Model):
       """Queries and Mutations"""
       try:
         gql_operation = info.operation.name.value
-      except:
+      except (AttributeError, IndexError, TypeError):
         gql_operation = "No Operation"
 
       if isinstance(info, ResolveInfo):

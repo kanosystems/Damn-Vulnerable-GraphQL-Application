@@ -140,9 +140,9 @@ class EditPaste(graphene.Mutation):
     def mutate(self, info, id, title=None, content=None):
       paste_obj = Paste.query.filter_by(id=id).first()
 
-      if title == None:
+      if title is None:
         title = paste_obj.title
-      if content == None:
+      if content is None:
         content = paste_obj.content
 
       Paste.query.filter_by(id=id).update(dict(title=title, content=content))
@@ -285,7 +285,7 @@ class Query(graphene.ObjectType):
 
     identity = get_identity(token)
 
-    if info.context.json == None:
+    if info.context.json is None:
       raise GraphQLError("JSON payload was not found.")
 
     info.context.json['identity'] = identity
@@ -364,7 +364,7 @@ class Query(graphene.ObjectType):
   def resolve_system_health(self, info):
     Audit.create_audit_entry(info)
     return 'System Load: {}'.format(
-      helpers.run_cmd("uptime | awk -F': ' '{print $2}' | awk -F',' '{print $1}'")
+      helpers.run_cmd(['uptime']).split(': ')[-1].split(',')[0].strip()
     )
 
   def resolve_users(self, info, id=None):
