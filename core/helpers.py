@@ -9,7 +9,8 @@ from core.models import ServerMode
 
 def run_cmd(cmd):
   args = cmd if isinstance(cmd, list) else shlex.split(cmd)
-  return subprocess.run(args, check=True, capture_output=True, text=True).stdout
+  # like os.popen(cmd).read(): the command's output, also when it exits with an error
+  return subprocess.run(args, capture_output=True, text=True).stdout
 
 def initialize():
   return run_cmd(['python3', 'setup.py'])
